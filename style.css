@@ -7,7 +7,7 @@ body {
   height: 100vh;
   background-color: rgb(6, 3, 31);
   justify-content: center;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   text-align: center;
 }
 
@@ -22,33 +22,53 @@ body {
 }
 
 .promptInput {
-  border-width: 0.5vh;
-  border-style: ridge;
-  border-color: blanchedalmond;
+  border: 0;
+  padding: 1vh;
 }
 
 .generateBtn {
   color:whitesmoke;
   background-color: cadetblue;
   border: 0;
+  padding: 1.5vh;
+  padding-bottom: 0.7vh;
+  padding-top: 0.7vh;
+  border-radius: 20%;
 }
 
 .inputContainer {
   height: fit-content;
 }
 
-.gridContainer {
-  margin-top: 5vh;
-  display: grid;
-  justify-items: center;
-  height: fit-content;
-}
 
 .img  {
   width: 30vh;
   height: fit-content;
 }
 
-.resultArea{
-  color: white
+.dim {
+  background-color: rgb(31, 52, 53);
+  color: rgb(172, 171, 171);
+}
+
+.answerContainer {
+  margin-top: 5vh;
+  justify-items: center;
+  height: fit-content;
+}
+
+.resultArea {
+  max-width: 70vh;
+  background-color: rgb(29, 29, 51);
+  padding: 1vh;
+  border-radius: 5%;
+  text-align: center;
+  justify-self: center;
+  color: white;
+  overflow-wrap: break-word;
+  word-break: break-all;
+}
+
+.hide {
+  display:none;
 }

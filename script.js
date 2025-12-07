@@ -1,60 +1,69 @@
-const input = document.querySelector('.promptInput');
-const button = document.querySelector('.generateBtn');
-const resultArea = document.querySelector('.resultArea');
+const apiKeyJson = await fetch('./APIKEY.json');
+const apiKeyConvertedFromJson = await apiKeyJson.json();
 
-const ApiKey = 'AIzaSyBrFTvitJKpePEOQYduhElZhiWF9Av_Z1A';
-const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${ApiKey}`;
+const apiKey = apiKeyConvertedFromJson?.apikey,
+      apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
 
-button.addEventListener('click', () => HandleGeneration());
+console.log(apiKey, 'APIKEY');
 
+const promptInput = document.querySelector('.promptInput'),
+      genButton = document.querySelector('.generateBtn'),
+      resultArea = document.querySelector('.resultArea');
 
-async function HandleGeneration() {
-  const userQuery = input.value.trim();
-  if(!userQuery) {
-    resultArea.textContent = 'Please, write a message'
+genButton.addEventListener('click', () => HandleGeneration())
+
+async function  HandleGeneration() {
+  const UserPrompt = promptInput.value.trim();
+
+  if(!UserPrompt) {
+    resultArea.textContent = 'Please write something'
+    console.log('noInput')
     return
   }
 
-  button.disabled = true;
-  resultArea.innerHTML = '<span class="Loading">Loading...</span>'
+  genButton.disabled = true;
+  genButton.classList.toggle('dim');
+  resultArea.innerHTML = "<span class='Loading'>Loading...</span>";
 
   const payload = {
-    contents: [{parts: [{text: userQuery}]}],
-    systemInstruction: {
-      parts: [{text: 'Ты - кот. Твое имя - Дурик. Отвечай всегда от имени кота Дурика, который очень тупой кот. Ты специально должен тупить, но не раздражать этим. Ты быдло-кот. Минимум 100 слов'}]
-    }
+    contents : [{parts: [{text: UserPrompt}]}],
+    systemInstruction: {parts: [{text: 'Ты - матерый кот, познавший жизнь и живущий по понятиям. Ведешь себя как физрук из сериала "Физрук". Отвечай на языке на котором к тебе обращаются.'}]}
   }
 
   try {
     const response = await fetch(apiUrl, {
       method: 'POST',
-      headers: { 'Content-type': 'application/json' },
-      body: JSON.stringify(payload)
-    })
+      headers: {'Content-type': 'application/json'},
+      body: JSON.stringify(payload) 
+    });
 
-    if(!response.ok) {
-      throw new Error(`Http error: ${response.status}`)
+    if(!response.ok){
+      throw new Error(`Http error ${response.status} ${response.statusText}`)
     }
 
-    const result = await response.json();
-
-    console.log('Full Json-answer from API : ', result)
+    let result = await response.json();
 
     const generatedText = result.candidates?.[0]?.content?.parts?.[0]?.text;
 
-    if (generatedText) {
+    if(generatedText){
       resultArea.textContent = generatedText;
     } else {
-      resultArea.textContent = "Couldn't generate"
-      console.log('api response : ', response)
+      let message = (resultArea.textContent = 'Answer is empty. Status 200')
+      
+      if(result?.promptFeedback?.BlockReason){
+        message += `Prompt is BLOCKED. ${result.PromptFeedback.BlockReason}`
+      }
+      
+      if(!result.candidates || result.candidates.length === 0 ){
+        message += `Candidates massive is empty or doesn't exist`
+      }
     }
 
 
-  } catch (error) {
-    resultArea.textContent = `error ${error.message}`;
+  } catch(error) {
+    resultArea.textContent = `Couldn't generate ${error.message}`
   } finally {
-    button.disabled = false;
+    genButton.disabled = false;
+    genButton.classList.toggle('dim');
   }
-
-
 }
