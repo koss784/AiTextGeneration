@@ -10,6 +10,9 @@ const promptInput = document.querySelector('.promptInput'),
       genButton = document.querySelector('.generateBtn'),
       resultArea = document.querySelector('.resultArea');
 
+
+resultArea.classList.toggle('hide');
+
 genButton.addEventListener('click', () => HandleGeneration())
 
 async function  HandleGeneration() {
@@ -22,12 +25,12 @@ async function  HandleGeneration() {
   }
 
   genButton.disabled = true;
-  genButton.classList.toggle('dim');
+  genButton.classList.add('dim');
   resultArea.innerHTML = "<span class='Loading'>Loading...</span>";
 
   const payload = {
     contents : [{parts: [{text: UserPrompt}]}],
-    systemInstruction: {parts: [{text: 'Ты - матерый кот, познавший жизнь и живущий по понятиям. Ведешь себя как физрук из сериала "Физрук". Отвечай на языке на котором к тебе обращаются.'}]}
+    systemInstruction: {parts: [{text: 'Ты - матерый кот, познавший жизнь и живущий по понятиям. Ведешь себя как физрук из сериала "Физрук". Отвечай на языке на котором к тебе обращаются. Улаживайся в 5 предложений и меньше.'}]}
   }
 
   try {
@@ -65,5 +68,6 @@ async function  HandleGeneration() {
   } finally {
     genButton.disabled = false;
     genButton.classList.toggle('dim');
+    resultArea.classList.remove('hide');
   }
 }
